@@ -12,7 +12,12 @@ public final class OneTimePad implements AutoCloseable {
     private boolean used;
 
     /**
-     * Creates a OneTimePad with a new random key.
+     * Creates a pad with a new cryptographically random key.
+     *
+     * @param keyLength number of key bytes; must be positive
+     * @return a new single-use pad
+     * @throws IllegalArgumentException if the key length is zero
+     * @throws NegativeArraySizeException if the key length is negative
      */
     public static OneTimePad generate(int keyLength) {
         byte[] key = new byte[keyLength];
@@ -21,8 +26,10 @@ public final class OneTimePad implements AutoCloseable {
     }
 
     /**
-     * Creates a OneTimePad from an existing key.
-     * Useful when the receiver already possesses the same key.
+     * Creates a pad from a defensive copy of an existing key.
+     *
+     * @param key nonempty key bytes
+     * @throws IllegalArgumentException if the key is null or empty
      */
     public OneTimePad(byte[] key) {
         if (key == null || key.length == 0) {
@@ -34,8 +41,13 @@ public final class OneTimePad implements AutoCloseable {
     }
 
     /**
-     * Encrypts plaintext.
-     * The pad may be used only once.
+     * Encrypts plaintext encoded as UTF-8 using this pad once.
+     *
+     * @param plaintext text to encrypt
+     * @return raw ciphertext bytes
+     * @throws NullPointerException if plaintext is null
+     * @throws IllegalArgumentException if the UTF-8 plaintext is longer than the key
+     * @throws IllegalStateException if the pad has already been used
      */
     public byte[] encrypt(String plaintext) {
 
@@ -53,8 +65,14 @@ public final class OneTimePad implements AutoCloseable {
     }
 
     /**
-     * Decrypts ciphertext.
-     * The pad may be used only once.
+     * Decrypts ciphertext to UTF-8 text using this pad once. Invalid UTF-8
+     * consumes the pad even though decryption fails.
+     *
+     * @param cipherText raw ciphertext bytes
+     * @return decrypted text
+     * @throws NullPointerException if ciphertext is null
+     * @throws IllegalArgumentException if ciphertext is longer than the key or the result is invalid UTF-8
+     * @throws IllegalStateException if the pad has already been used
      */
     public String decrypt(byte[] cipherText) {
 
@@ -76,6 +94,12 @@ public final class OneTimePad implements AutoCloseable {
         }
     }
 
+    /**
+     * XORs input bytes with the corresponding key bytes.
+     *
+     * @param input bytes no longer than the key
+     * @return the resulting bytes
+     */
     private byte[] xor(byte[] input) {
 
         byte[] output = new byte[input.length];
@@ -87,6 +111,11 @@ public final class OneTimePad implements AutoCloseable {
         return output;
     }
 
+    /**
+     * Rejects reuse of a pad after encryption or decryption.
+     *
+     * @throws IllegalStateException if the pad has already been used
+     */
     private void ensureNotUsed() {
         if (used) {
             throw new IllegalStateException(
@@ -95,7 +124,8 @@ public final class OneTimePad implements AutoCloseable {
     }
 
     /**
-     * Securely clears key material.
+     * Overwrites this instance's key bytes with zeros. This does not clear
+     * copies held elsewhere or prevent subsequent use of this instance.
      */
     @Override
     public void close() {

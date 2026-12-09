@@ -26,6 +26,7 @@ public class MainTest {
     @TempDir
     Path folder;
 
+    /** Verifies UTF-8 file encryption and decryption against the expected XOR bytes. */
     @Test
     @DisplayName("Encrypts and decrypts file contents")
     public void encryptsAndDecryptsFileContents() throws IOException {
@@ -51,6 +52,7 @@ public class MainTest {
         assertEquals(key, Files.readString(keyFile, FILE_CHARSET));
     }
 
+    /** Verifies key generation, its length and format, and overwrite protection. */
     @Test
     @DisplayName("Generates a key file using the separate command-line option")
     public void generatesKeyFileFromSeparateCommandLineOption() throws IOException {
@@ -66,6 +68,7 @@ public class MainTest {
         assertThrows(IOException.class, () -> run("--generate-key-file", keyFile.toString()));
     }
 
+    /** Verifies invalid key-generation arguments produce usage errors. */
     @Test
     @DisplayName("Rejects invalid key generation arguments")
     public void rejectsInvalidKeyFileGenerationArguments() {
@@ -79,6 +82,7 @@ public class MainTest {
         }
     }
 
+    /** Verifies invalid encryption and decryption arguments produce usage errors. */
     @Test
     @DisplayName("Rejects invalid encryption and decryption arguments")
     public void rejectsInvalidArguments() {
@@ -99,6 +103,7 @@ public class MainTest {
         }
     }
 
+    /** Verifies the end-of-options marker permits paths beginning with a dash. */
     @Test
     @DisplayName("Supports end-of-options marker before file paths")
     public void supportsEndOfOptionsBeforeFilePaths() throws IOException {
@@ -110,6 +115,7 @@ public class MainTest {
         assertEquals("RQ4JFU4=", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies missing, empty, and short keys are rejected without changing input. */
     @Test
     @DisplayName("Rejects missing, empty, and short key files")
     public void rejectsMissingEmptyAndShortKeyFiles() throws IOException {
@@ -126,6 +132,7 @@ public class MainTest {
         assertEquals("hello", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies invalid ciphertext and keys do not alter the input file. */
     @Test
     @DisplayName("Preserves input when decryption fails")
     public void preservesInputWhenDecryptionFails() throws IOException {
@@ -148,6 +155,7 @@ public class MainTest {
         assertEquals("/w==", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies a file cannot be used as both input and key. */
     @Test
     @DisplayName("Rejects input and key referring to the same file")
     public void rejectsInputAndKeyReferringToSameFile() throws IOException {
@@ -159,6 +167,7 @@ public class MainTest {
         assertEquals("secret", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies empty input remains empty through encryption and decryption. */
     @Test
     @DisplayName("Handles empty input")
     public void handlesEmptyInput() throws IOException {
@@ -172,6 +181,7 @@ public class MainTest {
         assertEquals("", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies malformed UTF-8 keys are rejected without modifying input. */
     @Test
     @DisplayName("Rejects invalid UTF-8 key without changing input")
     public void rejectsInvalidUtf8KeyWithoutChangingInput() throws IOException {
@@ -184,6 +194,7 @@ public class MainTest {
         assertEquals("hello", Files.readString(file, FILE_CHARSET));
     }
 
+    /** Verifies leading UTF-8 BOM characters are treated as text. */
     @Test
     @DisplayName("Preserves a leading BOM as text")
     public void preservesLeadingBomAsText() throws IOException {
@@ -200,6 +211,7 @@ public class MainTest {
         assertArrayEquals(keyData, Files.readAllBytes(keyFile));
     }
 
+    /** Verifies malformed UTF-8 input is rejected without changing its bytes. */
     @Test
     @DisplayName("Rejects invalid UTF-8 input without changing it")
     public void rejectsInvalidUtf8InputWithoutChangingIt() throws IOException {
@@ -213,6 +225,13 @@ public class MainTest {
         assertArrayEquals(invalid, Files.readAllBytes(file));
     }
 
+    /**
+     * Invokes the CLI in process and captures standard output.
+     *
+     * @param args command-line arguments
+     * @return captured standard output
+     * @throws IOException if the CLI cannot read or write a file
+     */
     private String run(String... args) throws IOException {
         PrintStream original = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();

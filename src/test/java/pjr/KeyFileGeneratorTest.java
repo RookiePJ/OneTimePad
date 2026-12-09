@@ -17,6 +17,7 @@ public class KeyFileGeneratorTest {
     @TempDir
     Path folder;
 
+    /** Verifies generated key format, length, and existing-file protection. */
     @Test
     @DisplayName("Writes a random ASCII key as UTF-8 without overwriting")
     public void writesRandomAsciiKeyAsUtf8WithoutOverwriting() throws IOException {
@@ -33,6 +34,7 @@ public class KeyFileGeneratorTest {
         assertEquals(key, Files.readString(keyFile, StandardCharsets.UTF_8));
     }
 
+    /** Verifies null destinations and nonpositive key lengths are rejected. */
     @Test
     @DisplayName("Rejects invalid key generator arguments")
     public void rejectsInvalidArguments() {

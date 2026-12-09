@@ -14,6 +14,7 @@ class PerformanceSampleTest {
     @TempDir
     Path folder;
 
+    /** Verifies the results checker accepts one sample for each operation. */
     @Test
     @DisplayName("Accepts complete performance sample results")
     void acceptsCompleteResults() throws Exception {
@@ -24,6 +25,7 @@ class PerformanceSampleTest {
         PerformanceSample.main(new String[] {"--verify-results", results.toString(), "1", "1"});
     }
 
+    /** Verifies missing, incomplete, and malformed results are rejected. */
     @Test
     @DisplayName("Rejects missing, incomplete, and malformed performance results")
     void rejectsIncompleteResults() throws Exception {
@@ -38,6 +40,7 @@ class PerformanceSampleTest {
         assertThrows(IOException.class, () -> PerformanceSample.main(args));
     }
 
+    /** Verifies nonpositive concurrency and iteration counts are rejected. */
     @Test
     @DisplayName("Rejects nonpositive performance load parameters")
     void rejectsNonpositiveLoad() {

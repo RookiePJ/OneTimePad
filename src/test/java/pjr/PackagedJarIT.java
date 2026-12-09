@@ -24,6 +24,7 @@ public class PackagedJarIT {
     @TempDir
     Path folder;
 
+    /** Verifies the packaged CLI encrypts and decrypts in place without changing the key. */
     @Test
     @DisplayName("Encrypts and decrypts a file in place")
     public void encryptsAndDecryptsInPlace() throws Exception {
@@ -44,6 +45,7 @@ public class PackagedJarIT {
         assertArrayEquals(keyBytes, Files.readAllBytes(key));
     }
 
+    /** Verifies the packaged CLI accepts dash-prefixed paths after the end-of-options marker. */
     @Test
     @DisplayName("Supports end-of-options marker for paths starting with a dash")
     public void supportsEndOfOptionsForPathsStartingWithDash() throws Exception {
@@ -58,6 +60,7 @@ public class PackagedJarIT {
         assertEquals("hello", Files.readString(message, StandardCharsets.UTF_8));
     }
 
+    /** Verifies the packaged CLI preserves Unicode and newlines in a round trip. */
     @Test
     @DisplayName("Preserves Unicode and newlines in UTF-8 files")
     public void preservesUnicodeAndNewlinesInUtf8Files() throws Exception {
@@ -75,6 +78,7 @@ public class PackagedJarIT {
         assertEquals(keyText, Files.readString(key, StandardCharsets.UTF_8));
     }
 
+    /** Verifies the packaged CLI rejects invalid command-line arguments. */
     @Test
     @DisplayName("Rejects invalid command-line arguments")
     public void rejectsInvalidArguments() throws Exception {
@@ -93,6 +97,7 @@ public class PackagedJarIT {
         }
     }
 
+    /** Verifies invalid files and ciphertext are rejected without unintended modifications. */
     @Test
     @DisplayName("Rejects bad inputs without changing files")
     public void rejectsBadInputsWithoutChangingFiles() throws Exception {
@@ -125,6 +130,13 @@ public class PackagedJarIT {
         assertEquals("/w==", Files.readString(message, StandardCharsets.UTF_8));
     }
 
+    /**
+     * Runs the packaged JAR in the temporary directory and captures combined output.
+     *
+     * @param args command-line arguments
+     * @return process exit code and output
+     * @throws Exception if the process cannot run, times out, or output cannot be read
+     */
     private Result run(String... args) throws Exception {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         Path jar = Path.of(System.getProperty("packagedJar")).toAbsolutePath();
@@ -145,11 +157,22 @@ public class PackagedJarIT {
         return new Result(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8));
     }
 
+    /**
+     * Asserts that a process completed successfully without output.
+     *
+     * @param result process result to inspect
+     */
     private void assertSuccess(Result result) {
         assertEquals(0, result.exitCode, result.output);
         assertEquals("", result.output);
     }
 
+    /**
+     * Asserts that a process failed and reported the expected text.
+     *
+     * @param result process result to inspect
+     * @param expected text expected in the combined output
+     */
     private void assertFailure(Result result, String expected) {
         assertNotEquals(0, result.exitCode, result.output);
         assertTrue(result.output.contains(expected), result.output);

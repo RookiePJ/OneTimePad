@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class OneTimePadTest {
+    /** Verifies UTF-8 encryption and decryption preserve a leading BOM. */
     @Test
     @DisplayName("Uses UTF-8 and preserves a leading BOM character")
     public void usesUtf8ForCiphertextAndPreservesLeadingBomCharacter() {
@@ -28,6 +29,7 @@ public class OneTimePadTest {
         }
     }
 
+    /** Verifies key length is compared with encoded UTF-8 byte length. */
     @Test
     @DisplayName("Checks key length in UTF-8 bytes")
     public void checksKeyLengthInUtf8Bytes() {
@@ -40,6 +42,7 @@ public class OneTimePadTest {
         }
     }
 
+    /** Verifies decryption rejects malformed UTF-8 byte sequences. */
     @Test
     @DisplayName("Rejects malformed decrypted UTF-8")
     public void rejectsMalformedDecryptedUtf8() {

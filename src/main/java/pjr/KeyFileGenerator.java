@@ -11,16 +11,19 @@ public final class KeyFileGenerator {
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** Prevents instantiation of this utility class. */
     private KeyFileGenerator() {
     }
 
     /**
      * Generates a random ASCII key and writes it as UTF-8 without a trailing newline.
      * The destination must not already exist so an existing key is never overwritten.
+     * The text key is not uniformly random over all byte values.
      *
      * @param destination path of the new key file
      * @param length number of random characters to generate
      * @throws IOException if the file cannot be created or written
+     * @throws IllegalArgumentException if the destination is null or the length is not positive
      */
     public static void generateAndSave(Path destination, int length) throws IOException {
         if (destination == null) {

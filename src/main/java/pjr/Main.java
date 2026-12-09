@@ -20,6 +20,13 @@ public class Main {
     private static final String KEY_GENERATION_USAGE = "Usage: java pjr.Main --generate-key-file <filename>";
     private static final int GENERATED_KEY_LENGTH = 256;
 
+    /**
+     * Executes key generation or encrypts or decrypts a UTF-8 input file in place.
+     *
+     * @param args mode and file paths for the requested operation
+     * @throws IOException if a file cannot be read or written
+     * @throws IllegalArgumentException if the arguments or input are invalid
+     */
     public static void main(String[] args) throws IOException {
 
         if (args.length > 0 && args[0].equals("--generate-key-file")) {
@@ -70,6 +77,13 @@ public class Main {
         Files.writeString(file, output, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Parses the key-generation command and creates a 256-character key file.
+     *
+     * @param args key-generation option and destination filename
+     * @throws IOException if the destination cannot be created or written
+     * @throws IllegalArgumentException if the arguments are invalid
+     */
     private static void generateKeyFile(String[] args) throws IOException {
         Option generateKeyFile = Option.builder()
                 .longOpt("generate-key-file")

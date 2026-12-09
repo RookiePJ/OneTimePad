@@ -10,9 +10,16 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public final class PerformanceSample {
+    /** Prevents instantiation of this command-line helper. */
     private PerformanceSample() {
     }
 
+    /**
+     * Executes a performance sample or checks the expected Taurus sample counts.
+     *
+     * @param args operation and JAR path, or results path, thread count, and iteration count
+     * @throws Exception if the command is invalid or the operation fails
+     */
     public static void main(String[] args) throws Exception {
         if (args.length == 4 && args[0].equals("--verify-results")) {
             verifyResults(Path.of(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
@@ -23,6 +30,13 @@ public final class PerformanceSample {
         }
     }
 
+    /**
+     * Runs the packaged CLI against isolated 4 KiB fixtures and checks its output.
+     *
+     * @param mode encryption or decryption option
+     * @param jar packaged application JAR
+     * @throws Exception if the process, file operations, or result validation fails
+     */
     private static void runSample(String mode, Path jar) throws Exception {
         byte[] plaintext = "A".repeat(4096).getBytes(StandardCharsets.UTF_8);
         byte[] key = "B".repeat(4096).getBytes(StandardCharsets.UTF_8);
@@ -67,6 +81,15 @@ public final class PerformanceSample {
         }
     }
 
+    /**
+     * Checks that Taurus recorded the expected number of samples for both operations.
+     *
+     * @param results path to the Taurus sample CSV
+     * @param threads number of concurrent workers
+     * @param iterations number of iterations per worker
+     * @throws IOException if the results cannot be read, are malformed, or are incomplete
+     * @throws IllegalArgumentException if either load parameter is not positive
+     */
     private static void verifyResults(Path results, int threads, int iterations) throws IOException {
         if (threads <= 0 || iterations <= 0) {
             throw new IllegalArgumentException("Performance threads and iterations must be positive");
