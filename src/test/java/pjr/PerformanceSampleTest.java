@@ -1,0 +1,50 @@
+package pjr;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class PerformanceSampleTest {
+    @TempDir
+    Path folder;
+
+    @Test
+    @DisplayName("Accepts complete performance sample results")
+    void acceptsCompleteResults() throws Exception {
+        Path results = folder.resolve("results.csv");
+        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n"
+                + "1,20,Encrypt 4 KiB,0\n"
+                + "2,20,Decrypt 4 KiB,0\n");
+        PerformanceSample.main(new String[] {"--verify-results", results.toString(), "1", "1"});
+    }
+
+    @Test
+    @DisplayName("Rejects missing, incomplete, and malformed performance results")
+    void rejectsIncompleteResults() throws Exception {
+        Path results = folder.resolve("results.csv");
+        String[] args = {"--verify-results", results.toString(), "1", "1"};
+        assertThrows(IOException.class, () -> PerformanceSample.main(args));
+        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n");
+        assertThrows(IOException.class, () -> PerformanceSample.main(args));
+        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n1,20,Encrypt 4 KiB,0\n");
+        assertThrows(IOException.class, () -> PerformanceSample.main(args));
+        Files.writeString(results, "timeStamp,elapsed,label,responseCode\nmalformed\n");
+        assertThrows(IOException.class, () -> PerformanceSample.main(args));
+    }
+
+    @Test
+    @DisplayName("Rejects nonpositive performance load parameters")
+    void rejectsNonpositiveLoad() {
+        Path results = folder.resolve("results.csv");
+        assertThrows(IllegalArgumentException.class,
+                () -> PerformanceSample.main(new String[] {"--verify-results", results.toString(), "0", "1"}));
+        assertThrows(IllegalArgumentException.class,
+                () -> PerformanceSample.main(new String[] {"--verify-results", results.toString(), "1", "-1"}));
+    }
+}

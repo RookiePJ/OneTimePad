@@ -1,0 +1,43 @@
+provisioning: local
+
+settings:
+  aggregator: consolidator
+  check-interval: 1s
+  check-updates: false
+
+execution:
+  - executor: jmeter
+    scenario: cli-performance
+
+scenarios:
+  cli-performance:
+    script: encryption-decryption.jmx
+
+modules:
+  local:
+    class: bzt.modules.provisioning.Local
+  consolidator:
+    class: bzt.modules.aggregator.ConsolidatingAggregator
+  final-stats:
+    class: bzt.modules.reporting.FinalStatus
+  passfail:
+    class: bzt.modules.passfail.PassFailStatus
+  junit-xml:
+    class: bzt.modules.reporting.JUnitXMLReporter
+  jmeter:
+    class: bzt.modules.jmeter.JMeterExecutor
+    version: 5.6.2
+    detect-plugins: false
+    force-ctg: false
+    plugins:
+      - jpgc-casutg
+
+reporting:
+  - module: final-stats
+    summary-labels: true
+    dump-csv: target/taurus/summary.csv
+  - module: passfail
+    criteria:
+      - failures>0%, continue as failed
+  - module: junit-xml
+    data-source: sample-labels

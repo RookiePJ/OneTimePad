@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.2">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="OneTimePad CLI performance">
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Encryption and decryption">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">${__P(otp_iterations,10)}</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${__P(otp_threads,1)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="Encrypt 4 KiB">
+          <stringProp name="SystemSampler.command">${__P(otp_java)}</stringProp>
+          <elementProp name="SystemSampler.arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">-cp</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">${__P(otp_classes)}</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">pjr.PerformanceSample</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">--encrypt</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">${__P(otp_jar)}</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <elementProp name="SystemSampler.environment" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+          <boolProp name="SystemSampler.checkReturnCode">true</boolProp>
+          <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
+          <stringProp name="SystemSampler.timeout">40000</stringProp>
+        </SystemSampler>
+        <hashTree/>
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="Decrypt 4 KiB">
+          <stringProp name="SystemSampler.command">${__P(otp_java)}</stringProp>
+          <elementProp name="SystemSampler.arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">-cp</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">${__P(otp_classes)}</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">pjr.PerformanceSample</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">--decrypt</stringProp></elementProp>
+              <elementProp name="" elementType="Argument"><stringProp name="Argument.value">${__P(otp_jar)}</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <elementProp name="SystemSampler.environment" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+          <boolProp name="SystemSampler.checkReturnCode">true</boolProp>
+          <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
+          <stringProp name="SystemSampler.timeout">40000</stringProp>
+        </SystemSampler>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
