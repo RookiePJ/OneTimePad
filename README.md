@@ -52,8 +52,11 @@ Taurus artifacts in `target/taurus`, including individual samples (`kpi.jtl`),
 summary CSV and a JUnit XML report. Taurus uses Apache JMeter as its execution
 engine and will install it if necessary.
 
-GitHub Actions runs the unit, packaged-JAR, Bats and Taurus tests on pushes and
-pull requests, and uploads the available test reports as a workflow artifact.
+## Continuous integration
+
+The GitHub Actions workflow packages the application, runs the JUnit and Bats
+tests, then runs the Taurus performance tests. Test reports and Taurus
+artifacts are uploaded even if a test step fails.
 
 ## Usage
 

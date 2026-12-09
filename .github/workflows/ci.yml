@@ -1,0 +1,64 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+          cache: maven
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats
+          python -m pip install bzt==1.16.50
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/jmeter.zip" \
+            https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.2.zip
+          mkdir -p "$HOME/.bzt/jmeter-taurus"
+          unzip -q "$RUNNER_TEMP/jmeter.zip" -d "$HOME/.bzt/jmeter-taurus"
+          mv "$HOME/.bzt/jmeter-taurus/apache-jmeter-5.6.2" "$HOME/.bzt/jmeter-taurus/5.6.2"
+
+      - name: Package application
+        run: mvn --batch-mode -DskipTests package
+
+      - name: Run JUnit unit and integration tests
+        run: mvn --batch-mode verify
+
+      - name: Run Bats integration tests
+        run: bats src/integrationTest
+
+      - name: Run Taurus performance tests
+        run: mvn --batch-mode -Pperformance verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/site/surefire-report.html
+            target/taurus/
+          if-no-files-found: warn
