@@ -19,9 +19,11 @@ class PerformanceSampleTest {
     @DisplayName("Accepts complete performance sample results")
     void acceptsCompleteResults() throws Exception {
         Path results = folder.resolve("results.csv");
-        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n"
-                + "1,20,Encrypt 4 KiB,0\n"
-                + "2,20,Decrypt 4 KiB,0\n");
+        Files.writeString(results, """
+                timeStamp,elapsed,label,responseCode
+                1,20,Encrypt 4 KiB,0
+                2,20,Decrypt 4 KiB,0
+                """);
         PerformanceSample.main(new String[] {"--verify-results", results.toString(), "1", "1"});
     }
 
@@ -32,11 +34,19 @@ class PerformanceSampleTest {
         Path results = folder.resolve("results.csv");
         String[] args = {"--verify-results", results.toString(), "1", "1"};
         assertThrows(IOException.class, () -> PerformanceSample.main(args));
-        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n");
+        Files.writeString(results, """
+                timeStamp,elapsed,label,responseCode
+                """);
         assertThrows(IOException.class, () -> PerformanceSample.main(args));
-        Files.writeString(results, "timeStamp,elapsed,label,responseCode\n1,20,Encrypt 4 KiB,0\n");
+        Files.writeString(results, """
+                timeStamp,elapsed,label,responseCode
+                1,20,Encrypt 4 KiB,0
+                """);
         assertThrows(IOException.class, () -> PerformanceSample.main(args));
-        Files.writeString(results, "timeStamp,elapsed,label,responseCode\nmalformed\n");
+        Files.writeString(results, """
+                timeStamp,elapsed,label,responseCode
+                malformed
+                """);
         assertThrows(IOException.class, () -> PerformanceSample.main(args));
     }
 
